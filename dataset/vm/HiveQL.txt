@@ -1,0 +1,80 @@
+hive
+
+hive> create database mydb2;
+
+hive> use mydb2;
+
+hive> create table flight (fno int, year int,dest varchar(20),delay float );
+
+hive> alter table flight rename to air_flight;
+
+hive> alter table air_flight add columns(source varchar(20));
+
+hive> desc air_flight;
+
+hive> remove table flight;
+
+hive> create table flight (fno int, year int,dest varchar(20),delay float)
+    row format delimited
+    fields terminated by ','
+    lines terminated by '\n'
+    stored as textfile;
+
+hive> insert into flight values 
+    (123,2020,'pune',20.40),
+    (124,2016,'delhi',18.4);
+
+hive> select * from flight;
+
+# now we will create an external text file via gedit
+
+[cloudera@quickstart ~]$ gedit f1.txt
+
+125,2022,mahipalpur,34.3
+126,2023,haryana,31.3
+127,2024,rajapuram,54.3
+128,2025,karnataka,15.3
+129,2026,kishanganghr,67.3
+
+hive> load data local inpath "f1.txt"
+    overwrite into table flight;
+
+hive> select * from flight;
+
+hive> create table nflight (fno int, year int, source varchar(20))
+     row format delimited
+    fields terminated by ','
+     lines terminated by '\n'
+    stored as textfile;
+
+hive> insert into flight values (123,2020,'pune',20.9);
+
+hive> select a.fno,a.year,a.dest,a.delay,b.source
+     from flight a join nflight b
+     on (a.fno=b.fno);
+
+#index creation
+
+hive> CREATE INDEX flight_index ON TABLE flight(fno)
+AS 'org.apache.hadoop.hive.ql.index.compact.CompactIndexHandler'
+WITH DEFERRED REBUILD;
+
+hive> show tables;
+
+==========================
+
+INSERT INTO flight VALUES
+(101, 2008, 'Delhi', 12.5),
+(102, 2008, 'Mumbai', 5.0),
+(103, 2008, 'Pune', 18.0),
+(104, 2008, 'Chennai', 7.5),
+(105, 2008, 'Bangalore', 10.0),
+(106, 2008, 'Hyderabad', 15.5),
+(107, 2008, 'Kolkata', 20.0),
+(108, 2008, 'Goa', 8.0);
+
+
+
+SELECT AVG(delay) AS avg_departure_delay
+FROM flight
+WHERE year = 2008;

@@ -1,0 +1,7 @@
+-- data.csv
+
+1,indigo,del,pnq,2008,20
+2,spice,png,mum,2008,30
+3,air,nas,bih,2008,10
+4,vistara,hyd,blr,2008,25
+5,goair,chn,kol,2008,15

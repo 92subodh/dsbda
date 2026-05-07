@@ -1,0 +1,129 @@
+-- QUESTION B : HIVEQL FOR FLIGHT INFORMATION SYSTEM
+
+hdfs dfsadmin -safemode leave
+hive
+
+-- =========================
+-- 1. CREATE DATABASE
+-- =========================
+CREATE DATABASE flightdb;
+USE flightdb;
+
+-- =========================
+-- 2. CREATE FLIGHT TABLE
+-- =========================
+CREATE TABLE flight(
+fid INT,
+fname VARCHAR(20),
+src VARCHAR(20),
+dest VARCHAR(20),
+year INT,
+delay INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\n'
+STORED AS TEXTFILE;
+
+-- =========================
+-- 3. CREATE EXTERNAL TABLE
+-- =========================
+CREATE EXTERNAL TABLE hive_ext(
+id INT,
+name VARCHAR(20)
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\n'
+STORED AS TEXTFILE;
+
+-- =========================
+-- 4. LOAD DATA INTO FLIGHT TABLE
+-- =========================
+LOAD DATA LOCAL INPATH "data.csv"
+INTO TABLE flight;
+
+-- =========================
+-- 5. DISPLAY TABLE DATA
+-- =========================
+SELECT * FROM flight;
+
+-- =========================
+-- 6. INSERT VALUES
+-- =========================
+INSERT INTO TABLE flight VALUES
+(1,'indigo','del','pnq',2008,20),
+(2,'spice','png','mum',2008,30),
+(3,'air','nas','bih',2008,10),
+(4,'vistara','hyd','blr',2008,25),
+(5,'goair','chn','kol',2008,15);
+
+-- =========================
+-- 7. ADD NEW COLUMN
+-- =========================
+ALTER TABLE flight
+ADD COLUMNS (status STRING);
+
+-- =========================
+-- 8. RENAME COLUMN
+-- =========================
+ALTER TABLE flight
+CHANGE src source VARCHAR(20);
+
+-- =========================
+-- 9. VERIFY TABLE STRUCTURE
+-- =========================
+DESC flight;
+
+-- =========================
+-- 10. CREATE SECOND TABLE
+-- =========================
+CREATE TABLE flighti(
+fid INT,
+fname VARCHAR(20),
+src VARCHAR(20),
+dest VARCHAR(20)
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+LINES TERMINATED BY '\n'
+STORED AS TEXTFILE;
+
+-- =========================
+-- 11. LOAD DATA INTO SECOND TABLE
+-- =========================
+LOAD DATA LOCAL INPATH "data.csv"
+INTO TABLE flighti;
+
+-- =========================
+-- 12. DISPLAY SECOND TABLE
+-- =========================
+SELECT * FROM flighti;
+
+-- =========================
+-- 13. INNER JOIN OPERATION
+-- =========================
+SELECT a.source, b.dest
+FROM flight a
+JOIN flighti b
+ON a.fid = b.fid;
+
+-- =========================
+-- 14. CREATE INDEX
+-- =========================
+CREATE INDEX flight_index
+ON TABLE flight(fid)
+AS 'org.apache.hadoop.hive.ql.index.compact.CompactIndexHandler'
+WITH DEFERRED REBUILD;
+
+-- =========================
+-- 15. FIND AVERAGE DELAY
+-- =========================
+SELECT AVG(delay)
+FROM flight
+WHERE year = 2008;
+
+-- =========================
+-- 16. DROP TABLE
+-- =========================
+DROP TABLE flighti;

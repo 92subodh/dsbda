@@ -1,0 +1,104 @@
+1. Create Hive Table
+CREATE TABLE flight(
+    fid INT,
+    fname STRING,
+    src STRING,
+    dest STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+2. Load Data into Hive
+LOAD DATA LOCAL INPATH '/home/cloudera/data.csv'
+INTO TABLE flight;
+
+Check data:
+
+SELECT * FROM flight;
+
+Example data:
+
+1,Indigo,Delhi,Pune
+2,SpiceJet,Mumbai,Chennai
+3,AirIndia,Nashik,Bihar
+3. Create HBase Table
+
+Open HBase shell:
+
+hbase shell
+
+Create table:
+
+create 'flight_hbase','info'
+4. Create External Hive Table Connected to HBase
+CREATE EXTERNAL TABLE flight_hbase(
+    fid INT,
+    fname STRING,
+    src STRING,
+    dest STRING
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+    "hbase.columns.mapping" = ":key,info:fname,info:src,info:dest"
+)
+TBLPROPERTIES("hbase.table.name" = "flight_hbase");
+
+Explanation:
+
+:key → HBase row key
+info:fname → column family info, column fname
+5. Load Hive Data into HBase
+INSERT INTO TABLE flight_hbase
+SELECT * FROM flight;
+
+Now Hive data gets inserted into HBase.
+
+6. Create Another Table for Join
+CREATE TABLE passenger(
+    fid INT,
+    pname STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+Insert sample data:
+
+INSERT INTO passenger VALUES
+(1,'Rahul'),
+(2,'Aman'),
+(4,'Karan');
+7. INNER JOIN
+SELECT f.fid,f.fname,p.pname
+FROM flight f
+INNER JOIN passenger p
+ON f.fid = p.fid;
+
+Output:
+
+1 Indigo Rahul
+2 SpiceJet Aman
+
+Only matching fid values appear.
+
+8. LEFT OUTER JOIN
+SELECT f.fid,f.fname,p.pname
+FROM flight f
+LEFT OUTER JOIN passenger p
+ON f.fid = p.fid;
+
+Output:
+
+1 Indigo Rahul
+2 SpiceJet Aman
+3 AirIndia NULL
+
+All rows from left table (flight) appear.
+
+2. View HBase Tables
+list
+3. Scan HBase Table
+
+After inserting data from Hive:
+
+scan 'flight_hbase'

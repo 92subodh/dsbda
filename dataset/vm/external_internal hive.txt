@@ -1,0 +1,75 @@
+Part 1 — HBase Commands
+hbase shell
+create 'flight_hbase','info'
+list
+scan 'flight_hbase'
+
+Part 2 — HiveQL Code (Without External CSV File)
+hive
+CREATE DATABASE flightdb;
+USE flightdb;
+CREATE TABLE flights (
+flight_id INT,
+flight_name STRING,
+source STRING,
+destination STRING,
+price INT
+);
+INSERT INTO flights VALUES
+(1,'Indigo','Pune','Delhi',5000),
+(2,'AirIndia','Mumbai','Bangalore',6500),
+(3,'SpiceJet','Delhi','Chennai',7000),
+(4,'Vistara','Pune','Hyderabad',5500);
+SELECT * FROM flights;
+CREATE EXTERNAL TABLE flight_hbase(
+flight_id INT,
+flight_name STRING,
+source STRING,
+destination STRING,
+price INT
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+"hbase.columns.mapping"=":key,info:flight_name,info:source,info:destination,info:price"
+)
+TBLPROPERTIES ("hbase.table.name"="flight_hbase");
+
+INSERT INTO TABLE flight_hbase
+SELECT * FROM flights;
+
+CREATE TABLE bookings (
+flight_id INT,
+passenger_name STRING
+);
+
+
+INSERT INTO bookings VALUES
+(1,'Rahul'),
+(2,'Amit'),
+(3,'Priya'),
+(5,'Karan');
+
+SELECT f.flight_id,
+f.flight_name,
+b.passenger_name
+FROM flights f
+INNER JOIN bookings b
+ON f.flight_id=b.flight_id;
+
+
+SELECT f.flight_id,
+f.flight_name,
+b.passenger_name
+FROM flights f
+LEFT OUTER JOIN bookings b
+ON f.flight_id=b.flight_id;
+
+
+SELECT f.flight_id,
+f.flight_name,
+b.passenger_name
+FROM flights f
+RIGHT OUTER JOIN bookings b
+ON f.flight_id=b.flight_id;
+
+scan 'flight_hbase'

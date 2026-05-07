@@ -1,0 +1,52 @@
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split as ts
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import Binarizer
+from sklearn.linear_model import LinearRegression
+air=pd.read_excel("air.xlsx")
+air.shape
+air.head()
+air.count()
+import pandas as pd
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, Binarizer
+
+air = pd.read_csv("airquality.csv", na_values="NA")
+air = air.drop(columns=[c for c in air.columns if c.startswith("Unnamed") or c==""])
+
+air.isnull().sum()
+air.info()
+air.describe()
+print(air.isnull().sum())
+
+air["Ozone"] = air["Ozone"].fillna(air["Ozone"].mean())
+air.isnull().sum()
+air.fillna(method="ffill", inplace=True)
+
+air.head()
+air = air.drop_duplicates()
+print("After Cleaning:\n", air.head())
+air.dtypes
+
+# DATA INTEGRATION
+data1 = air[["Ozone", "Temp"]]
+data2 = air[["Wind", "Solar.R"]]
+final_data = pd.concat([data1, data2], axis=1)
+print(final_data.head())
+
+# DATA TRANSFORMATION
+from sklearn.preprocessing import MinMaxScaler
+
+scaler = MinMaxScaler()
+A = scaler.fit_transform(air)
+pd.DataFrame(A, columns=air.columns)
+#model building
+X = pd.get_dummies(df.drop(columns=["Ozone"]), columns=["Season"], drop_first=True)
+y = df["Ozone"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+model = LinearRegression().fit(X_train, y_train)
+pred = model.predict(X_test)
+
+print("MAE:", mean_absolute_error(y_test, pred))
+print("R2:", r2_score(y_test, pred))

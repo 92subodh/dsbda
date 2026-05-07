@@ -1,0 +1,10 @@
+Dighi pune
+Pune
+Dighi
+Pune
+Onion
+Onion
+
+//cat input.txt | python mapper.py | sort | python reduce.py ( for all words count )
+
+//cat input.txt | python mapper.py | sort | python reduce.py word1 word2 ( for specific words count )
